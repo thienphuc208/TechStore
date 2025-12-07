@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Cửa hàng điện thoại di động</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="js/firebase-config.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <h1>Tech<span>Store</span></h1>
+                </a>
+            </div>
+            <nav class="navbar">
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="client/index.html">Sản phẩm</a></li>
+                    <li><a href="#categories">Danh mục</a></li>
+                    <li><a href="#promotions">Khuyến mãi</a></li>
+                    <li><a href="#contact">Liên hệ</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <div class="cart-icon">
+                    <a href="client/cart.html">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">0</span>
+                    </a>
+                </div>
+                <div class="auth-buttons" id="auth-buttons">
+                    <a href="auth/login.html" class="btn-login">Đăng nhập</a>
+                    <a href="auth/register.html" class="btn-register">Đăng ký</a>
+                </div>
+                <div class="user-menu" id="user-menu" style="display: none;">
+                    <span class="user-name" id="user-name"></span>
+                    <div class="dropdown">
+                        <a href="admin/index.html" id="admin-link" style="display: none;">Quản lý</a>
+                        <a href="#" id="logout-btn">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Điện thoại thông minh chính hãng</h2>
+                <p>Khám phá những mẫu điện thoại mới nhất với giá tốt nhất thị trường</p>
+                <a href="client/index.html" class="btn-primary">Mua ngay</a>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                    alt="Điện thoại">
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="featured-products" id="featured-products">
+        <div class="container">
+            <h2 class="section-title">Sản phẩm nổi bật</h2>
+            <div class="products-grid" id="featured-products-grid">
+                <!-- Products will be loaded from Firebase -->
+            </div>
+            <div class="text-center">
+                <a href="client/index.html" class="btn-secondary">Xem tất cả sản phẩm</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="categories">
+        <div class="container">
+            <h2 class="section-title">Danh mục sản phẩm</h2>
+            <div class="categories-grid">
+                <div class="category-card">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h3>iPhone</h3>
+                    <p>Điện thoại Apple chính hãng</p>
+                </div>
+                <div class="category-card">
+                    <i class="fas fa-robot"></i>
+                    <h3>Samsung</h3>
+                    <p>Điện thoại Samsung Galaxy</p>
+                </div>
+                <div class="category-card">
+                    <i class="fas fa-camera"></i>
+                    <h3>Xiaomi</h3>
+                    <p>Điện thoại Xiaomi giá tốt</p>
+                </div>
+                <div class="category-card">
+                    <i class="fas fa-headphones"></i>
+                    <h3>Phụ kiện</h3>
+                    <p>Tai nghe, sạc, ốp lưng</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promotions -->
+    <section class="promotions" id="promotions">
+        <div class="container">
+            <h2 class="section-title">Khuyến mãi đặc biệt</h2>
+            <div class="promotion-banner">
+                <div class="promotion-content">
+                    <h3>Giảm giá lên đến 30%</h3>
+                    <p>Cho tất cả sản phẩm iPhone và Samsung</p>
+                    <p class="promotion-date">Áp dụng đến 31/12/2025</p>
+                    <a href="client/index.html" class="btn-primary">Mua ngay</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>TechStore</h3>
+                    <p>Cửa hàng điện thoại di động chính hãng</p>
+                    <p>Uy tín - Chất lượng - Giá tốt</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Liên hệ</h4>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Nguyễn Văn Linh, Quận 7, TP.HCM</p>
+                    <p><i class="fas fa-phone"></i> 1900 1234</p>
+                    <p><i class="fas fa-envelope"></i> info@techstore.vn</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Danh mục</h4>
+                    <ul>
+                        <li><a href="client/index.html?category=iphone">iPhone</a></li>
+                        <li><a href="client/index.html?category=samsung">Samsung</a></li>
+                        <li><a href="client/index.html?category=xiaomi">Xiaomi</a></li>
+                        <li><a href="client/index.html?category=oppo">Oppo</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Theo dõi chúng tôi</h4>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 TechStore. Tất cả các quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import {
+            auth,
+            onAuthStateChanged,
+            signOut,
+            db,
+            collection,
+            getDocs,
+            query,
+            where
+        } from './js/firebase-config.js';
+        import { loadFeaturedProducts } from './js/product.js';
+
+        // Load featured products
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFeaturedProducts();
+
+            // Check auth state
+            onAuthStateChanged(auth, async (user) => {
+                const authButtons = document.getElementById('auth-buttons');
+                const userMenu = document.getElementById('user-menu');
+                const userName = document.getElementById('user-name');
+                const adminLink = document.getElementById('admin-link');
+                const logoutBtn = document.getElementById('logout-btn');
+
+                if (user) {
+                    authButtons.style.display = 'none';
+                    userMenu.style.display = 'flex';
+                    userName.textContent = user.email.split('@')[0];
+
+                    // Check if user is admin (from Firestore)
+                    try {
+                        const userQuery = await getDocs(
+                            query(collection(db, "users"), where("uid", "==", user.uid))
+                        );
+
+                        if (!userQuery.empty) {
+                            const userData = userQuery.docs[0].data();
+                            if (userData.role === 'admin') {
+                                adminLink.style.display = 'block';
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Check admin error:', error);
+                    }
+
+                    // Logout functionality
+                    if (logoutBtn) {
+                        logoutBtn.addEventListener('click', async (e) => {
+                            e.preventDefault();
+                            try {
+                                await signOut(auth);
+                                window.location.href = 'index.html';
+                            } catch (error) {
+                                console.error('Logout error:', error);
+                            }
+                        });
+                    }
+                } else {
+                    authButtons.style.display = 'flex';
+                    userMenu.style.display = 'none';
+                }
+            });
+
+            // Update cart count
+            updateCartCount();
+        });
+
+        // Update cart count function
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartCountElements = document.querySelectorAll('.cart-count');
+
+            cartCountElements.forEach(element => {
+                element.textContent = totalItems;
+            });
+        }
+    </script>
+</body>
+
+</html>

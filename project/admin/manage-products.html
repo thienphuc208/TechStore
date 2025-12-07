@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sản phẩm - TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="../js/firebase-config.js"></script>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <div class="logo">
+                <a href="../index.html">
+                    <h1>Tech<span>Store</span> <small>Admin</small></h1>
+                </a>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="index.html">Dashboard</a></li>
+                    <li><a href="manage-products.html" class="active">Quản lý sản phẩm</a></li>
+                    <li><a href="add-product.html">Thêm sản phẩm</a></li>
+                    <li><a href="orders.html">Đơn hàng</a></li>
+                    <li><a href="users.html">Người dùng</a></li>
+                </ul>
+            </nav>
+            <div class="admin-actions">
+                <div class="user-menu">
+                    <span class="user-name" id="admin-name"></span>
+                    <div class="dropdown">
+                        <a href="../index.html">Về trang chủ</a>
+                        <a href="#" id="admin-logout">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Product Management -->
+    <div class="admin-container">
+        <div class="container">
+            <div class="admin-header-row">
+                <h1 class="admin-title">Quản lý sản phẩm</h1>
+                <a href="add-product.html" class="btn-primary">
+                    <i class="fas fa-plus"></i> Thêm sản phẩm
+                </a>
+            </div>
+            
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table class="table" id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Hình ảnh</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Giá</th>
+                                <th>Danh mục</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, onAuthStateChanged, signOut } from '../js/firebase-config.js';
+        import { getAllProducts, deleteProduct, formatCurrency } from '../js/product.js';
+        
+        // Kiểm tra đăng nhập và quyền admin
+        onAuthStateChanged(auth, (user) => {
+            const adminName = document.getElementById('admin-name');
+            const adminLogout = document.getElementById('admin-logout');
+            
+            if (!user) {
+                window.location.href = '../auth/login.html';
+                return;
+            }
+            
+            if (user.email !== 'admin@techstore.com') {
+                alert('Bạn không có quyền truy cập trang quản trị!');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            adminName.textContent = user.email.split('@')[0];
+            
+            // Đăng xuất
+            adminLogout.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await signOut(auth);
+                    window.location.href = '../index.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            });
+            
+            // Tải sản phẩm
+            loadProducts();
+        });
+        
+        async function loadProducts() {
+            try {
+                const result = await getAllProducts();
+                const tableBody = document.getElementById('products-table-body');
+                
+                if (result.success && result.products.length > 0) {
+                    tableBody.innerHTML = '';
+                    
+                    result.products.forEach(product => {
+                        const row = document.createElement('tr');
+                        
+                        row.innerHTML = `
+                            <td>
+                                <img src="${product.imageUrl || 'https://via.placeholder.com/60x60?text=No+Image'}" 
+                                     alt="${product.name}" 
+                                     class="product-image-small">
+                            </td>
+                            <td>${product.name}</td>
+                            <td>${formatCurrency(product.price)}</td>
+                            <td>${product.category || 'Chưa phân loại'}</td>
+                            <td>
+                                <span class="status-badge ${product.status === 'active' ? 'status-active' : 'status-inactive'}">
+                                    ${product.status === 'active' ? 'Đang bán' : 'Ngừng bán'}
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <button class="btn-small btn-edit" onclick="editProduct('${product.id}')">
+                                    <i class="fas fa-edit"></i> Sửa
+                                </button>
+                                <button class="btn-small btn-delete" onclick="deleteProductHandler('${product.id}')">
+                                    <i class="fas fa-trash"></i> Xóa
+                                </button>
+                            </td>
+                        `;
+                        
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px;">
+                                <p>Chưa có sản phẩm nào. <a href="add-product.html">Thêm sản phẩm mới</a></p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Load products error:', error);
+            }
+        }
+        
+        // Xử lý xóa sản phẩm
+        window.deleteProductHandler = async function(productId) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+                try {
+                    const result = await deleteProduct(productId);
+                    if (result.success) {
+                        alert('Xóa sản phẩm thành công!');
+                        loadProducts(); // Tải lại danh sách
+                    } else {
+                        alert('Xóa sản phẩm thất bại: ' + result.error);
+                    }
+                } catch (error) {
+                    console.error('Delete product error:', error);
+                    alert('Đã xảy ra lỗi khi xóa sản phẩm');
+                }
+            }
+        };
+        
+        // Xử lý sửa sản phẩm
+        window.editProduct = function(productId) {
+            window.location.href = `add-product.html?edit=${productId}`;
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý - TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <div class="logo">
+                <a href="../index.html">
+                    <h1>Tech<span>Store</span> <small>Admin</small></h1>
+                </a>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="index.html" class="active">Dashboard</a></li>
+                    <li><a href="manage-products.html">Quản lý sản phẩm</a></li>
+                    <li><a href="add-product.html">Thêm sản phẩm</a></li>
+                    <li><a href="orders.html">Đơn hàng</a></li>
+                    <li><a href="users.html">Người dùng</a></li>
+                </ul>
+            </nav>
+            <div class="admin-actions">
+                <div class="user-menu">
+                    <span class="user-name" id="admin-name"></span>
+                    <div class="dropdown">
+                        <a href="../index.html">Về trang chủ</a>
+                        <a href="#" id="admin-logout">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-container">
+        <div class="container">
+            <h1 class="admin-title">Bảng điều khiển quản trị</h1>
+            
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-products">0</h3>
+                        <p>Tổng sản phẩm</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>0</h3>
+                        <p>Đơn hàng mới</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>0</h3>
+                        <p>Người dùng</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>0 ₫</h3>
+                        <p>Doanh thu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-actions-grid">
+                <a href="manage-products.html" class="action-card">
+                    <i class="fas fa-boxes"></i>
+                    <h3>Quản lý sản phẩm</h3>
+                    <p>Thêm, sửa, xóa sản phẩm</p>
+                </a>
+                
+                <a href="add-product.html" class="action-card">
+                    <i class="fas fa-plus-circle"></i>
+                    <h3>Thêm sản phẩm</h3>
+                    <p>Thêm sản phẩm mới</p>
+                </a>
+                
+                <a href="orders.html" class="action-card">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>Quản lý đơn hàng</h3>
+                    <p>Xem và xử lý đơn hàng</p>
+                </a>
+                
+                <a href="users.html" class="action-card">
+                    <i class="fas fa-users-cog"></i>
+                    <h3>Quản lý người dùng</h3>
+                    <p>Quản lý tài khoản người dùng</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, onAuthStateChanged, signOut } from '../js/firebase-config.js';
+        import { getAllProducts } from '../js/product.js';
+        
+        // Kiểm tra đăng nhập và quyền admin
+        onAuthStateChanged(auth, (user) => {
+            const adminName = document.getElementById('admin-name');
+            const adminLogout = document.getElementById('admin-logout');
+            
+            if (!user) {
+                window.location.href = '../auth/login.html';
+                return;
+            }
+            
+            if (user.email !== 'admin@techstore.com') {
+                alert('Bạn không có quyền truy cập trang quản trị!');
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            adminName.textContent = user.email.split('@')[0];
+            
+            // Đăng xuất
+            adminLogout.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await signOut(auth);
+                    window.location.href = '../index.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            });
+            
+            // Tải thống kê
+            loadStats();
+        });
+        
+        async function loadStats() {
+            try {
+                const result = await getAllProducts();
+                if (result.success) {
+                    document.getElementById('total-products').textContent = result.products.length;
+                }
+            } catch (error) {
+                console.error('Load stats error:', error);
+            }
+        }
+    </script>
+
+    <script type="module" src="../js/firebase-config.js"></script>
+    <script type="module" src="../js/auth.js" defer></script>
+</body>
+</html>

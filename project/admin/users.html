@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý người dùng - TechStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .user-role {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .role-admin {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .role-user {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .user-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-inactive {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-edit-user {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-edit-user:hover {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-delete-user {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .btn-delete-user:hover {
+            background-color: #dc2626;
+        }
+        
+        .loading-users {
+            text-align: center;
+            padding: 50px;
+            color: var(--gray-color);
+        }
+        
+        .loading-users i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .no-users {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-color);
+        }
+        
+        .no-users i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+        
+        .user-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card-user {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .stat-card-user:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-icon-user {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 20px;
+            color: white;
+        }
+        
+        .stat-value-user {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label-user {
+            color: var(--gray-color);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <div class="logo">
+                <a href="../index.html">
+                    <h1>Tech<span>Store</span> <small>Admin</small></h1>
+                </a>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="index.html">Dashboard</a></li>
+                    <li><a href="manage-products.html">Quản lý sản phẩm</a></li>
+                    <li><a href="add-product.html">Thêm sản phẩm</a></li>
+                    <li><a href="orders.html">Đơn hàng</a></li>
+                    <li><a href="users.html" class="active">Người dùng</a></li>
+                </ul>
+            </nav>
+            <div class="admin-actions">
+                <div class="user-menu">
+                    <span class="user-name" id="admin-name"></span>
+                    <div class="dropdown">
+                        <a href="../index.html">Về trang chủ</a>
+                        <a href="#" id="admin-logout">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Users Management -->
+    <div class="admin-container">
+        <div class="container">
+            <div class="admin-header-row">
+                <h1 class="admin-title">Quản lý người dùng</h1>
+            </div>
+            
+            <!-- User Statistics -->
+            <div class="user-stats" id="user-stats">
+                <!-- Stats will be loaded here -->
+            </div>
+            
+            <!-- Users Table -->
+            <div class="table-container">
+                <div class="loading-users" id="loading-users">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Đang tải danh sách người dùng...</p>
+                </div>
+                
+                <div class="table-responsive" id="users-table-container" style="display: none;">
+                    <table class="table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Tên người dùng</th>
+                                <th>Email</th>
+                                <th>Số điện thoại</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Users will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { 
+            auth, 
+            onAuthStateChanged, 
+            signOut, 
+            db, 
+            collection, 
+            getDocs, 
+            doc, 
+            updateDoc,
+            deleteDoc,
+            query,
+            where,
+            orderBy,
+            getDoc
+        } from '../js/firebase-config.js';
+        
+        let allUsers = [];
+        
+        // Kiểm tra đăng nhập và quyền admin
+        onAuthStateChanged(auth, async (user) => {
+            const adminName = document.getElementById('admin-name');
+            const adminLogout = document.getElementById('admin-logout');
+            
+            if (!user) {
+                window.location.href = '../auth/login.html';
+                return;
+            }
+            
+            // Kiểm tra quyền admin
+            try {
+                const userQuery = await getDocs(
+                    query(collection(db, "users"), where("uid", "==", user.uid))
+                );
+                
+                if (!userQuery.empty) {
+                    const userData = userQuery.docs[0].data();
+                    if (userData.role !== 'admin') {
+                        alert('❌ Bạn không có quyền truy cập trang quản trị!');
+                        window.location.href = '../index.html';
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.error('Check admin error:', error);
+            }
+            
+            adminName.textContent = user.email.split('@')[0];
+            
+            // Đăng xuất
+            adminLogout.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await signOut(auth);
+                    window.location.href = '../index.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            });
+            
+            // Tải người dùng
+            loadUsers();
+        });
+        
+        // Tải tất cả người dùng
+        async function loadUsers() {
+            try {
+                const usersQuery = query(
+                    collection(db, "users"),
+                    orderBy("createdAt", "desc")
+                );
+                
+                const querySnapshot = await getDocs(usersQuery);
+                allUsers = [];
+                
+                querySnapshot.forEach((doc) => {
+                    const userData = doc.data();
+                    allUsers.push({
+                        id: doc.id,
+                        ...userData
+                    });
+                });
+                
+                console.log('Loaded users:', allUsers.length);
+                
+                // Ẩn loading, hiển thị bảng
+                document.getElementById('loading-users').style.display = 'none';
+                document.getElementById('users-table-container').style.display = 'block';
+                
+                // Load thống kê
+                loadUserStats();
+                
+                // Render bảng
+                renderUsersTable();
+                
+            } catch (error) {
+                console.error('Load users error:', error);
+                document.getElementById('loading-users').innerHTML = `
+                    <p style="color: var(--danger-color);">Lỗi tải người dùng: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // Tải thống kê người dùng
+        function loadUserStats() {
+            const statsContainer = document.getElementById('user-stats');
+            
+            // Tính toán thống kê
+            const totalUsers = allUsers.length;
+            const adminUsers = allUsers.filter(u => u.role === 'admin').length;
+            const normalUsers = allUsers.filter(u => u.role === 'user').length;
+            const activeUsers = allUsers.filter(u => u.isActive !== false).length;
+            const today = new Date().toISOString().split('T')[0];
+            const newToday = allUsers.filter(u => 
+                u.createdAt && u.createdAt.split('T')[0] === today
+            ).length;
+            
+            statsContainer.innerHTML = `
+                <div class="stat-card-user">
+                    <div class="stat-icon-user" style="background-color: var(--primary-color);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value-user">${totalUsers}</div>
+                    <div class="stat-label-user">Tổng người dùng</div>
+                </div>
+                
+                <div class="stat-card-user">
+                    <div class="stat-icon-user" style="background-color: #8b5cf6;">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="stat-value-user">${adminUsers}</div>
+                    <div class="stat-label-user">Quản trị viên</div>
+                </div>
+                
+                <div class="stat-card-user">
+                    <div class="stat-icon-user" style="background-color: #10b981;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="stat-value-user">${normalUsers}</div>
+                    <div class="stat-label-user">Người dùng thường</div>
+                </div>
+                
+                <div class="stat-card-user">
+                    <div class="stat-icon-user" style="background-color: #f59e0b;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="stat-value-user">${newToday}</div>
+                    <div class="stat-label-user">Mới hôm nay</div>
+                </div>
+            `;
+        }
+        
+        // Hiển thị bảng người dùng
+        function renderUsersTable() {
+            const tableBody = document.getElementById('users-table-body');
+            
+            if (allUsers.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 50px;">
+                            <div class="no-users">
+                                <i class="fas fa-users"></i>
+                                <h3>Không có người dùng nào</h3>
+                                <p>Chưa có người dùng nào trong hệ thống</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = '';
+            
+            allUsers.forEach(user => {
+                const row = document.createElement('tr');
+                
+                // Định dạng ngày
+                const createdDate = user.createdAt ? 
+                    new Date(user.createdAt).toLocaleDateString('vi-VN') : 'N/A';
+                
+                // Định dạng vai trò
+                const roleText = user.role === 'admin' ? 'Quản trị viên' : 'Người dùng';
+                const roleClass = user.role === 'admin' ? 'role-admin' : 'role-user';
+                
+                // Định dạng trạng thái
+                const isActive = user.isActive !== false; // Mặc định là active
+                const statusText = isActive ? 'Hoạt động' : 'Vô hiệu hóa';
+                const statusClass = isActive ? 'status-active' : 'status-inactive';
+                
+                row.innerHTML = `
+                    <td>${user.username || 'Không có tên'}</td>
+                    <td>${user.email || 'Không có email'}</td>
+                    <td>${user.phone || 'Không có'}</td>
+                    <td><span class="user-role ${roleClass}">${roleText}</span></td>
+                    <td><span class="user-status ${statusClass}">${statusText}</span></td>
+                    <td>${createdDate}</td>
+                    <td>
+                        <div class="user-actions">
+                            <button class="btn-action btn-edit-user" onclick="editUser('${user.id}')">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                            ${user.role !== 'admin' ? `
+                                <button class="btn-action btn-delete-user" onclick="deleteUser('${user.id}')">
+                                    <i class="fas fa-trash"></i> Xóa
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Sửa người dùng
+        window.editUser = async function(userId) {
+            try {
+                const userRef = doc(db, "users", userId);
+                const userSnap = await getDoc(userRef);
+                
+                if (userSnap.exists()) {
+                    const user = userSnap.data();
+                    
+                    // Hiển thị dialog chỉnh sửa
+                    const newRole = prompt(
+                        `Chỉnh sửa người dùng: ${user.username}\n\n` +
+                        `Email: ${user.email}\n` +
+                        `Vai trò hiện tại: ${user.role}\n\n` +
+                        `Chọn vai trò mới (admin/user):`,
+                        user.role
+                    );
+                    
+                    if (newRole && ['admin', 'user'].includes(newRole.toLowerCase())) {
+                        await updateDoc(userRef, {
+                            role: newRole.toLowerCase(),
+                            updatedAt: new Date().toISOString()
+                        });
+                        
+                        alert('✅ Cập nhật người dùng thành công!');
+                        loadUsers(); // Reload users
+                    } else if (newRole) {
+                        alert('❌ Vai trò không hợp lệ! Chỉ nhận "admin" hoặc "user"');
+                    }
+                }
+            } catch (error) {
+                console.error('Edit user error:', error);
+                alert('❌ Lỗi chỉnh sửa người dùng!');
+            }
+        };
+        
+        // Xóa người dùng
+        window.deleteUser = async function(userId) {
+            if (!confirm('⚠️ CẢNH BÁO: Xóa người dùng sẽ xóa tất cả dữ liệu liên quan!\n\nBạn có chắc chắn muốn xóa người dùng này?')) {
+                return;
+            }
+            
+            try {
+                const userRef = doc(db, "users", userId);
+                await deleteDoc(userRef);
+                
+                alert('✅ Đã xóa người dùng thành công!');
+                loadUsers(); // Reload users
+                
+            } catch (error) {
+                console.error('Delete user error:', error);
+                alert('❌ Lỗi xóa người dùng!');
+            }
+        };
+    </script>
+</body>
+</html>

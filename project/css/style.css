@@ -637,3 +637,78 @@ body {
         grid-row: 1;
     }
 }
+
+/* Nút Quản trị đặc biệt */
+.admin-nav-link {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white !important;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-nav-link:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4090 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.admin-nav-link i {
+    font-size: 14px;
+}
+
+/* Hiệu ứng cho admin */
+.admin-badge {
+    background-color: #f59e0b;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 5px;
+    vertical-align: super;
+}
+
+/* Thêm vào file css/style.css */
+.admin-nav-link {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white !important;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-nav-link:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4090 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.admin-nav-link i {
+    font-size: 14px;
+}
+
+/* Badge Admin bên cạnh tên user */
+.admin-badge {
+    background-color: #f59e0b;
+    color: white;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+/* Style cho tên user có badge admin */
+#user-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}

@@ -1,9 +1,9 @@
-import { 
-    auth, 
-    db, 
-    createUserWithEmailAndPassword, 
-    signInWithEmailAndPassword, 
-    signOut, 
+import {
+    auth,
+    db,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
     onAuthStateChanged,
     collection,
     addDoc,
@@ -18,7 +18,7 @@ export async function registerUser(email, password, userData) {
         // Tạo người dùng trong Firebase Authentication
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
-        
+
         // Lưu thông tin người dùng vào Firestore
         await addDoc(collection(db, 'users'), {
             uid: user.uid,
@@ -32,7 +32,7 @@ export async function registerUser(email, password, userData) {
             createdAt: new Date().toISOString(),
             isActive: true
         });
-        
+
         return { success: true, user: user };
     } catch (error) {
         console.error('Registration error:', error);
@@ -44,6 +44,8 @@ export async function registerUser(email, password, userData) {
 export async function loginUser(email, password) {
     try {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        // Lưu localStorage email tk đăng nhập
+        localStorage.setItem("currentUser", email)
         return { success: true, user: userCredential.user };
     } catch (error) {
         console.error('Login error:', error);
@@ -72,17 +74,17 @@ export function checkAuthState(callback) {
 // Kiểm tra quyền admin
 export async function checkAdminRole(user) {
     if (!user) return false;
-    
+
     try {
         const querySnapshot = await getDocs(
             query(collection(db, 'users'), where('uid', '==', user.uid))
         );
-        
+
         if (!querySnapshot.empty) {
             const userData = querySnapshot.docs[0].data();
             return userData.role === 'admin';
         }
-        
+
         return false;
     } catch (error) {
         console.error('Check admin role error:', error);
@@ -96,12 +98,12 @@ export async function getUserData(userId) {
         const querySnapshot = await getDocs(
             query(collection(db, 'users'), where('uid', '==', userId))
         );
-        
+
         if (!querySnapshot.empty) {
             const userData = querySnapshot.docs[0].data();
             return { success: true, data: userData };
         }
-        
+
         return { success: false, error: 'User not found' };
     } catch (error) {
         console.error('Get user data error:', error);
